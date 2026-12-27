@@ -8,7 +8,6 @@ A release tracker built for **Nocturne Labs**, a fictional AI film and music stu
 ![pnpm](https://img.shields.io/badge/pnpm-Package_Manager-F69220?style=flat-square&logo=pnpm&logoColor=white)
 
 - **Live Demo:** [https://release-tracker-slate.vercel.app/](https://release-tracker-slate.vercel.app/)
-- **Walkthrough (Desktop + Mobile):** `https://your-recording-link` *(replace with 1–2 min video link)*
 
 ---
 
