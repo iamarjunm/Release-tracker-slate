@@ -1,0 +1,209 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic Theme Tokens — Warm Archival Print (Light) & Obsidian Screening Room (Dark) */
+:root {
+  color-scheme: light;
+  --slate-canvas: #F6F4EF;
+  --slate-panel: #FFFFFF;
+  --slate-panel-subtle: #EFECE5;
+  --slate-panel-hover: #E7E3D9;
+  --slate-ink: #141416;
+  --slate-ink-muted: #52525B;
+  --slate-ink-faint: #7F7F8B;
+  --slate-line: rgba(20, 20, 22, 0.11);
+  --slate-line-strong: rgba(20, 20, 22, 0.22);
+  --slate-accent: #D93D22;
+  --slate-inverse-bg: #141416;
+  --slate-inverse-ink: #F6F4EF;
+  --slate-dot: rgba(20, 20, 22, 0.14);
+  --slate-beam-base: rgba(20, 20, 22, 0.12);
+  --slate-beam-highlight: rgba(20, 20, 22, 0.42);
+  --slate-scroll: rgba(20, 20, 22, 0.18);
+  --slate-scroll-hover: rgba(20, 20, 22, 0.3);
+}
+
+.dark {
+  color-scheme: dark;
+  --slate-canvas: #09090B;
+  --slate-panel: #111114;
+  --slate-panel-subtle: #16161B;
+  --slate-panel-hover: #1D1D24;
+  --slate-ink: #F4F4F5;
+  --slate-ink-muted: #A1A1AA;
+  --slate-ink-faint: #71717A;
+  --slate-line: rgba(255, 255, 255, 0.09);
+  --slate-line-strong: rgba(255, 255, 255, 0.18);
+  --slate-accent: #FF5436;
+  --slate-inverse-bg: #F4F4F5;
+  --slate-inverse-ink: #09090B;
+  --slate-dot: rgba(255, 255, 255, 0.12);
+  --slate-beam-base: rgba(255, 255, 255, 0.09);
+  --slate-beam-highlight: rgba(255, 255, 255, 0.85);
+  --slate-scroll: rgba(255, 255, 255, 0.14);
+  --slate-scroll-hover: rgba(255, 255, 255, 0.25);
+}
+
+@theme inline {
+  --font-serif: var(--font-serif), Georgia, serif;
+  --font-display: var(--font-display), system-ui, sans-serif;
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, monospace;
+  --color-canvas: var(--slate-canvas);
+  --color-panel: var(--slate-panel);
+  --color-panel-subtle: var(--slate-panel-subtle);
+  --color-panel-hover: var(--slate-panel-hover);
+  --color-ink: var(--slate-ink);
+  --color-ink-muted: var(--slate-ink-muted);
+  --color-ink-faint: var(--slate-ink-faint);
+  --color-line: var(--slate-line);
+  --color-line-strong: var(--slate-line-strong);
+  --color-accent: var(--slate-accent);
+  --color-inverse-bg: var(--slate-inverse-bg);
+  --color-inverse-ink: var(--slate-inverse-ink);
+  --color-vermilion: #FF5436;
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes beam-spin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes eq-bounce {
+  0%, 100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes scanline-drift {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 0 48px;
+  }
+}
+
+html,
+body {
+  background-color: var(--slate-canvas);
+  color: var(--slate-ink);
+}
+
+/* Subtle 35mm film grain overlay */
+.film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+/* Architectural studio dot grid */
+.studio-grid-bg {
+  background-image: radial-gradient(var(--slate-dot) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse 85% 65% at 50% 15%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 15%, #000 35%, transparent 100%);
+}
+
+/* GPU-composited rotating conic light beam border (zero main-thread repaints) */
+.conic-beam-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.05rem;
+  padding: 1px;
+  background-color: var(--slate-beam-base);
+}
+
+.conic-beam-frame::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 220%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 268deg,
+    var(--beam-accent, #FF5436) 326deg,
+    var(--slate-beam-highlight) 348deg,
+    transparent 360deg
+  );
+  transform: translate(-50%, -50%) rotate(0deg);
+  animation: beam-spin 9s linear infinite;
+  will-change: transform;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.conic-beam-frame > * {
+  position: relative;
+  z-index: 1;
+}
+
+.group:hover .vinyl-spin-on-hover {
+  animation: spin-slow 12s linear infinite;
+}
+
+.cinema-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.03) 0px,
+    rgba(255, 255, 255, 0.03) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  animation: scanline-drift 6s linear infinite;
+}
+
+/* Clean theme-aware scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--slate-scroll) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--slate-scroll);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--slate-scroll-hover);
+}
+
+/* Hide scrollbars on horizontal filter rails */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .conic-beam-frame::before,
+  .group:hover .vinyl-spin-on-hover,
+  .cinema-scanlines {
+    animation: none !important;
+  }
+}
