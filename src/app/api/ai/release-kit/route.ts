@@ -4,24 +4,6 @@ import type { PromoTone, Release } from '@/types/release';
 
 const VALID_TONES: PromoTone[] = ['cinematic', 'hype', 'minimalist', 'lofi-editorial'];
 
-// Lightweight in-memory sliding-window rate limiter (protects server env AI keys)
-const RATE_WINDOW_MS = 10 * 60 * 1000;
-const RATE_MAX_REQUESTS = 15;
-const ipBuckets = new Map<string, number[]>();
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const prev = ipBuckets.get(ip) || [];
-  const recent = prev.filter((ts) => now - ts < RATE_WINDOW_MS);
-  if (recent.length >= RATE_MAX_REQUESTS) {
-    ipBuckets.set(ip, recent);
-    return true;
-  }
-  recent.push(now);
-  ipBuckets.set(ip, recent);
-  return false;
-}
-
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as {
@@ -41,21 +23,7 @@ export async function POST(req: NextRequest) {
       ? (body.tone as PromoTone)
       : 'cinematic';
 
-    const hasServerKey = Boolean(process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY);
-    if (hasServerKey) {
-      const ip =
-        req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-        req.headers.get('x-real-ip') ||
-        'local';
-      if (isRateLimited(ip)) {
-        return NextResponse.json(
-          { error: 'Rate limit reached (15 live generations / 10 min). Please try again shortly.' },
-          { status: 429 }
-        );
-      }
-    }
-
-    const kit = await generateStudioReleaseKit({
+    const kit = generateStudioReleaseKit({
       release: {
         title: r.title!.trim(),
         subtitle: r.subtitle || '',

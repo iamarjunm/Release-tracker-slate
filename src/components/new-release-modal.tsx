@@ -33,9 +33,6 @@ export function NewReleaseModal({
   const [detectedAccent, setDetectedAccent] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [previewPreset, setPreviewPreset] = useState<NonNullable<Release['previewPreset']>>(
-    STUDIO_COVER_PRESETS[0].previewPreset
-  );
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -90,7 +87,6 @@ export function NewReleaseModal({
       credits: [{ id: `cr-${Date.now()}`, role: 'Director / Producer', name: 'Nocturne Labs' }],
       links: {},
       checklist: createDefaultChecklist(format),
-      previewPreset,
     });
 
     setTitle('');
@@ -346,7 +342,6 @@ export function NewReleaseModal({
                       onClick={() => {
                         setCoverUrl(preset.url);
                         setAccentColor(preset.accentColor);
-                        setPreviewPreset(preset.previewPreset);
                         setDetectedAccent(null);
                       }}
                       className={cn(

@@ -54,7 +54,7 @@ export interface PromoTitleSuggestion {
 }
 
 export interface PromoKit {
-  engine: 'gemini-live' | 'openai-live' | 'studio-engine';
+  engine: 'studio-engine';
   tone: PromoTone;
   titles: PromoTitleSuggestion[];
   description: string;
@@ -86,7 +86,6 @@ export interface Release {
   links: PlatformLinks;
   checklist: ChecklistItem[];
   promoKit?: PromoKit;
-  previewPreset?: 'noir' | 'glass' | 'lotus' | 'rain' | 'solar' | 'monolith';
   createdAt: string;
   updatedAt: string;
 }

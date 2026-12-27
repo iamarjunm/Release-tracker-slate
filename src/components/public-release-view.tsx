@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { Release } from '@/types/release';
 import { SEED_RELEASES } from '@/lib/seed-data';
@@ -17,24 +17,18 @@ import {
 } from '@/lib/utils';
 import { useCountdown } from '@/hooks/use-countdown';
 import { useTheme } from '@/hooks/use-theme';
-import { AmbientPreviewPlayer } from '@/lib/web-audio-preview';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { TiltCard } from '@/components/ui/tilt-card';
 import { CountdownFlipUnit } from '@/components/ui/rolling-number';
-import { CinemaCanvas } from '@/components/cinema-canvas';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft,
-  Play,
-  Pause,
   Share2,
   Check,
   ExternalLink,
   Film,
-  Music2,
-  Volume2,
+  Image as ImageIcon,
   Sparkles,
-  Waves,
   Sun,
   Moon,
 } from 'lucide-react';
@@ -53,25 +47,8 @@ export function PublicReleaseView({
   );
   const [release, setRelease] = useState<Release | null>(initialSeed);
   const [checkedStorage, setCheckedStorage] = useState(false);
-  const [mediaMode, setMediaMode] = useState<'cover' | 'visualizer' | 'video'>('cover');
+  const [mediaMode, setMediaMode] = useState<'cover' | 'video'>('cover');
   const [copiedShare, setCopiedShare] = useState(false);
-
-  const [playerInstance, setPlayerInstance] = useState<AmbientPreviewPlayer | null>(null);
-  const playerRef = useRef<AmbientPreviewPlayer | null>(null);
-  const barsRef = useRef<Array<HTMLDivElement | null>>([]);
-  const accentRef = useRef<string>(initialSeed?.accentColor || '#FF5436');
-  const [playing, setPlaying] = useState(false);
-  const idleHeights = useMemo(
-    () =>
-      Array.from({ length: 32 }, (_, i) =>
-        Math.max(18, Math.round((0.18 + ((i * 7) % 5) * 0.05) * 100))
-      ),
-    []
-  );
-
-  useEffect(() => {
-    accentRef.current = release?.accentColor || '#FF5436';
-  }, [release?.accentColor]);
 
   useEffect(() => {
     if (encodedData) {
@@ -91,41 +68,6 @@ export function PublicReleaseView({
     }
     setCheckedStorage(true);
   }, [slug, encodedData, initialSeed]);
-
-  useEffect(() => {
-    const player = new AmbientPreviewPlayer();
-    playerRef.current = player;
-    setPlayerInstance(player);
-    const unsubscribe = player.subscribe((state) => {
-      setPlaying((prev) => (prev !== state.playing ? state.playing : prev));
-      const barEls = barsRef.current;
-      const accent = accentRef.current;
-      for (let i = 0; i < barEls.length; i += 1) {
-        const el = barEls[i];
-        if (!el) continue;
-        const lv = state.levels[i] ?? 0.2;
-        el.style.height = `${Math.max(18, Math.round(lv * 100))}%`;
-        const active = i / barEls.length <= state.progress;
-        el.style.backgroundColor = active
-          ? accent
-          : state.playing
-          ? 'var(--slate-ink-muted)'
-          : 'var(--slate-line-strong)';
-        el.style.boxShadow = active && state.playing ? `0 0 8px ${accent}88` : 'none';
-      }
-    });
-    return () => {
-      unsubscribe();
-      player.dispose();
-      playerRef.current = null;
-      setPlayerInstance(null);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!release || !playerRef.current) return;
-    playerRef.current.configure(release.previewPreset || 'noir', release.bpm || 76);
-  }, [release]);
 
   const countdown = useCountdown(release?.releaseDate);
 
@@ -150,15 +92,15 @@ export function PublicReleaseView({
     }
   }
 
-  function handleToggleAudio() {
-    if (!playerRef.current) return;
-    playerRef.current.toggle();
-  }
-
   if (!checkedStorage) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-canvas font-mono text-xs text-ink-faint">
-        Loading release…
+      <div className="flex min-h-screen flex-col items-center justify-center bg-canvas text-ink transition-colors duration-300">
+        <div className="flex items-center gap-3">
+          <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-accent" />
+          <span className="font-display text-lg font-semibold tracking-[0.18em]">
+            SLATE
+          </span>
+        </div>
       </div>
     );
   }
@@ -199,8 +141,7 @@ export function PublicReleaseView({
       <div
         className="pointer-events-none fixed inset-0 opacity-45 dark:opacity-100"
         style={{
-          background: `radial-gradient(circle at 50% 8%, ${release.accentColor}${playing ? '38' : '22'} 0%, transparent 62%)`,
-          transition: 'background 450ms ease',
+          background: `radial-gradient(circle at 50% 8%, ${release.accentColor}26 0%, transparent 62%)`,
         }}
         aria-hidden="true"
       />
@@ -254,48 +195,46 @@ export function PublicReleaseView({
       {/* Main Content */}
       <main className="relative z-10 mx-auto flex max-w-5xl flex-col gap-10 px-4 pb-20 pt-2 sm:px-6 sm:pt-6">
         <section className="grid grid-cols-1 items-center gap-8 md:grid-cols-12 md:gap-10">
-          {/* Cover / Visualizer / Trailer Stage */}
+          {/* Cover / Optional Real Trailer Embed */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="md:col-span-6"
           >
-            <div className="mb-3 inline-flex max-w-full flex-wrap items-center gap-1 rounded-2xl border border-line bg-panel/85 p-1 backdrop-blur-md sm:rounded-full">
-              {(
-                [
-                  { id: 'cover', label: 'Cover Sleeve', icon: Music2 },
-                  { id: 'visualizer', label: 'Cinema Visualizer', icon: Waves },
-                  ...(embedSrc ? [{ id: 'video', label: 'Trailer Embed', icon: Film }] : []),
-                ] as Array<{ id: 'cover' | 'visualizer' | 'video'; label: string; icon: typeof Music2 }>
-              ).map((m) => {
-                const active = mediaMode === m.id;
-                const Icon = m.icon;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => {
-                      if (m.id === 'video') playerRef.current?.pause();
-                      setMediaMode(m.id);
-                    }}
-                    className={`relative inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors ${
-                      active ? 'text-inverse-ink' : 'text-ink-muted hover:text-ink'
-                    }`}
-                  >
-                    {active ? (
-                      <motion.span
-                        layoutId="public-stage-mode-pill"
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                        className="absolute inset-0 rounded-full bg-inverse-bg"
-                      />
-                    ) : null}
-                    <Icon className="relative z-10 h-3 w-3" />
-                    <span className="relative z-10">{m.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {embedSrc ? (
+              <div className="mb-3 inline-flex max-w-full flex-wrap items-center gap-1 rounded-2xl border border-line bg-panel/85 p-1 backdrop-blur-md sm:rounded-full">
+                {(
+                  [
+                    { id: 'cover', label: 'Cover Art', icon: ImageIcon },
+                    { id: 'video', label: 'Trailer Embed', icon: Film },
+                  ] as const
+                ).map((m) => {
+                  const active = mediaMode === m.id;
+                  const Icon = m.icon;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setMediaMode(m.id)}
+                      className={`relative inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-[0.08em] transition-colors ${
+                        active ? 'text-inverse-ink' : 'text-ink-muted hover:text-ink'
+                      }`}
+                    >
+                      {active ? (
+                        <motion.span
+                          layoutId="public-stage-mode-pill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className="absolute inset-0 rounded-full bg-inverse-bg"
+                        />
+                      ) : null}
+                      <Icon className="relative z-10 h-3 w-3" />
+                      <span className="relative z-10">{m.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
 
             {mediaMode === 'video' && embedSrc ? (
               <div className="overflow-hidden rounded-2xl border border-line-strong bg-black shadow-2xl">
@@ -307,26 +246,6 @@ export function PublicReleaseView({
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
                   />
-                </div>
-              </div>
-            ) : mediaMode === 'visualizer' ? (
-              <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-line-strong bg-[#08080A] shadow-2xl">
-                <CinemaCanvas
-                  accentColor={release.accentColor}
-                  player={playerInstance}
-                  playing={playing}
-                  mode="stage"
-                />
-                <div className="cinema-scanlines pointer-events-none absolute inset-0 opacity-40" />
-                <div className="pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-300/90">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full ${playing ? 'animate-pulse' : ''}`}
-                      style={{ backgroundColor: release.accentColor }}
-                    />
-                    {playing ? 'Audio-Reactive Live' : 'Tap Play Below'}
-                  </span>
-                  <span>{release.musicalKey || 'F minor'}</span>
                 </div>
               </div>
             ) : (
@@ -353,7 +272,7 @@ export function PublicReleaseView({
             )}
           </motion.div>
 
-          {/* Release Copy & Player */}
+          {/* Release Copy & Links */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -382,7 +301,7 @@ export function PublicReleaseView({
             </p>
 
             {release.status !== 'released' && countdown.ready && !countdown.isPast ? (
-              <div className="mt-5 flex w-fit max-w-full flex-wrap items-center gap-2.5 rounded-xl border border-line bg-panel/90 p-3 shadow-sm sm:gap-3">
+              <div className="mt-6 flex w-fit max-w-full flex-wrap items-center gap-2.5 rounded-xl border border-line bg-panel/90 p-3 shadow-sm sm:gap-3">
                 <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-ink-faint">
                   Premieres
                   <br />
@@ -397,60 +316,40 @@ export function PublicReleaseView({
               </div>
             ) : null}
 
-            {/* Real-Time FFT Web Audio Synth Player */}
-            <div className="mt-6 rounded-2xl border border-line bg-panel p-4 shadow-sm">
-              <div className="flex items-center gap-3.5">
-                <button
-                  type="button"
-                  onClick={handleToggleAudio}
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white shadow-md transition hover:scale-105 active:scale-95"
-                  style={{
-                    backgroundColor: release.accentColor,
-                  }}
-                  aria-label={playing ? 'Pause ambient preview' : 'Play ambient preview'}
-                >
-                  {playing ? (
-                    <Pause className="h-5 w-5 fill-current" />
-                  ) : (
-                    <Play className="ml-0.5 h-5 w-5 fill-current" />
-                  )}
-                </button>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
-                      <Volume2 className="h-3 w-3" />
-                      {playing ? 'Synthesizing Live' : 'Ambient Synth Preview'}
-                    </span>
-                    <span className="font-mono text-[10px] tabular-nums text-ink-faint">
-                      {release.bpm ? `${release.bpm} BPM` : 'Loop'} · 0:24
-                    </span>
-                  </div>
-
-                  <div className="mt-2.5 flex h-9 items-end gap-[2px] sm:gap-[3px]">
-                    {idleHeights.map((pct, idx) => (
-                      <div
-                        key={idx}
-                        ref={(el) => {
-                          barsRef.current[idx] = el;
-                        }}
-                        className="flex-1 rounded-full transition-[height] duration-75"
-                        style={{
-                          height: `${pct}%`,
-                          backgroundColor: 'var(--slate-line-strong)',
-                        }}
-                      />
-                    ))}
-                  </div>
-                </div>
+            {/* Clean Release Spec Summary */}
+            <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-3">
+              <div className="bg-panel px-3.5 py-3">
+                <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-ink-faint">
+                  Format
+                </dt>
+                <dd className="mt-1 text-xs font-medium text-ink">
+                  {FORMAT_META[release.format].label}
+                </dd>
               </div>
-              <p className="mt-2.5 font-mono text-[9px] tracking-[0.06em] text-ink-faint">
-                Real-time Web Audio FFT synth tuned to {release.musicalKey || 'D minor'} — try the Cinema Visualizer tab.
-              </p>
-            </div>
+              <div className="bg-panel px-3.5 py-3">
+                <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-ink-faint">
+                  Runtime
+                </dt>
+                <dd className="mt-1 font-mono text-xs font-medium tabular-nums text-ink">
+                  {release.runtime}
+                </dd>
+              </div>
+              <div className="col-span-2 bg-panel px-3.5 py-3 sm:col-span-1">
+                <dt className="font-mono text-[9px] uppercase tracking-[0.14em] text-ink-faint">
+                  {release.aspectRatio ? 'Aspect / Spec' : 'Key / Tempo'}
+                </dt>
+                <dd className="mt-1 font-mono text-xs font-medium text-ink">
+                  {release.aspectRatio ||
+                    [release.musicalKey, release.bpm ? `${release.bpm} BPM` : '']
+                      .filter(Boolean)
+                      .join(' · ') ||
+                    '—'}
+                </dd>
+              </div>
+            </dl>
 
             {platformButtons.length > 0 ? (
-              <div className="mt-5 flex flex-wrap gap-2">
+              <div className="mt-6 flex flex-wrap gap-2">
                 {platformButtons.map((btn) => (
                   <a
                     key={btn.label}
@@ -464,7 +363,11 @@ export function PublicReleaseView({
                   </a>
                 ))}
               </div>
-            ) : null}
+            ) : (
+              <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-faint">
+                Distribution links will appear here once published in the Studio Inspector.
+              </p>
+            )}
           </motion.div>
         </section>
 
@@ -489,7 +392,7 @@ export function PublicReleaseView({
           <div className="rounded-2xl border border-line bg-panel p-5 shadow-sm md:col-span-5">
             <p className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-faint">
               <Sparkles className="h-3 w-3 text-accent" />
-              Studio Pipeline & Mood
+              Studio Pipeline &amp; Mood
             </p>
             <div className="mt-3.5 flex flex-wrap gap-1.5">
               {release.aiTools.map((tool) => (

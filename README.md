@@ -7,7 +7,7 @@ A release tracker built for **Nocturne Labs**, a fictional AI film and music stu
 ![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
 ![pnpm](https://img.shields.io/badge/pnpm-Package_Manager-F69220?style=flat-square&logo=pnpm&logoColor=white)
 
-- **Live Demo:** `https://your-vercel-url.vercel.app` *(replace with deployed URL)*
+- **Live Demo:** [https://release-tracker-slate.vercel.app/](https://release-tracker-slate.vercel.app/)
 - **Walkthrough (Desktop + Mobile):** `https://your-recording-link` *(replace with 1–2 min video link)*
 
 ---
@@ -15,7 +15,7 @@ A release tracker built for **Nocturne Labs**, a fictional AI film and music stu
 ## What It Does
 
 ### Studio Dashboard (`/`)
-- **Next Drop Spotlight**: Frames the nearest upcoming release with a GPU-composited rotating accent border beam, mechanical flip-digit countdown (`DD:HH:MM:SS`), subtle live canvas ribbon, readiness ring, inline audio preview button, and quick links to the Inspector or Public Release Page.
+- **Next Drop Spotlight**: Frames the nearest upcoming release with a GPU-composited rotating accent border beam, mechanical flip-digit countdown (`DD:HH:MM:SS`), readiness ring, and quick links to the Inspector or Public Release Page.
 - **Swiss-Editorial Telemetry Ledger**: Hairline-divided metrics panel summarizing **`01 / Upcoming`** (with live Film vs. Music split), **`02 / Readiness`** (with completion fraction and a 10-segment hardware step meter), and **`03 / Released`** (highlighting the latest release).
 - **Open Editorial Filter Bar**: Underline timeframe tabs (`All Slate`, `Upcoming`, `Past`) with live counts, hairline search input, uniform Format and Sort dropdowns, a monochrome-first status rail with active-pill inversion, and a 3-way view switcher:
   - **Gallery (`1`)** — 1/2/3-column responsive release cards.
@@ -25,19 +25,18 @@ A release tracker built for **Nocturne Labs**, a fictional AI film and music stu
   - Spring-smoothed 3D perspective tilt with cursor-tracking specular glare (`TiltCard`, disabled on touch devices).
   - **Music releases** (`Single`, `EP`, `Album`) slide out a spinning grooved vinyl disc and accent-colored center label on desktop hover.
   - **Film releases** (`Short Film`, `Music Video`) reveal anamorphic viewfinder corner brackets and a `REC · 24FPS` reticle on desktop hover.
-  - Inline audio preview play/pause button directly on every card (shared singleton player so only one track plays at a time) and inline quick-status selector.
+  - Inline quick-status selector and direct link to each release's Public Release Page.
 
 ### Slide-Over Release Inspector
 - **5-Stage Status Pipeline**: One-click transitions between `Concept → In Production → Mastering → Scheduled → Released`.
 - **Overview & Launch Readiness Checklist**: Toggle, add, or remove deliverables with live percentage recalculation across the entire dashboard. Reaching **100% readiness** or moving a release to **`Released`** triggers a canvas particle burst celebration.
-- **YouTube & Promo Kit Generator (`POST /api/ai/release-kit`)**: Tone presets (`Cinematic`, `Hype / Teaser`, `Minimalist`, `Lo-Fi Editorial`), 5 selectable YouTube titles with mobile truncation indicators (`> 60 chars`), formatted description with chapters, 10 hashtags, 3 thumbnail directions, a 15s teaser hook, one-click copy buttons, and a **Live YouTube Desktop / Mobile Preview**. Uses server-side **Gemini** or **OpenAI** when configured and falls back seamlessly to SLATE's built-in **Studio Engine**.
+- **YouTube & Promo Kit Generator (`POST /api/ai/release-kit`)**: Tone presets (`Cinematic`, `Hype / Teaser`, `Minimalist`, `Lo-Fi Editorial`), 5 selectable YouTube titles with mobile truncation indicators (`> 60 chars`), formatted description with chapters, 10 hashtags, 3 thumbnail directions, a 15s teaser hook, one-click copy buttons, and a **Live YouTube Desktop / Mobile Preview**. Powered entirely by SLATE's built-in **Studio Engine** with zero API keys required.
 - **Credits & Links**: Editable crew credits and streaming/video links with an allowlisted **`GET /api/oembed`** metadata verifier for YouTube, Vimeo, Spotify, and SoundCloud.
 - **Edit Details & Cover Upload**: Inline editing for title, catalog ID, format, date, runtime, BPM/key/aspect ratio, logline, mood tags, AI pipeline stack, accent swatch, and **drag-and-drop cover upload** with automatic dominant accent-color extraction. Includes delete confirmation.
 
 ### Public Release Page (`/r/[slug]`)
 - Automatically generated mobile-first fan & press page for every release in the catalog (resolving portable `?data=` share links, `localStorage` custom releases, and seeded catalog entries).
-- Three media modes: **Cover Sleeve** (rotating conic frame + tilt), **Cinema Visualizer** (`<canvas>` driven by real-time Web Audio `AnalyserNode` FFT spectrum & energy), and **Trailer Embed** (shown automatically when a YouTube or Vimeo URL is attached).
-- Real-time **Web Audio API ambient synth preview player** tuned to each release's musical key and BPM with 32 live FFT waveform bars, streaming links, full credits, AI pipeline colophon, and one-click portable share links.
+- Displays the framed **Cover Art** (with optional **Trailer Embed** switcher only when a real YouTube or Vimeo link is attached), live premiere countdown, clean release specs (format, runtime, aspect/key/BPM), streaming links, full credits, AI pipeline colophon, and one-click portable share links.
 
 ### Dark & Light Mode + Power UX
 - **Dual Themes with Zero Flash**: Toggle between **Obsidian Screening Room** (dark, `#09090B`) and **Warm Archival Print** (light, `#F6F4EF`) from the header, Studio Settings, Public Release Page, or the `T` shortcut. An inline pre-paint script in `layout.tsx` prevents flash of wrong theme on reload.
@@ -86,23 +85,15 @@ pnpm run build
 pnpm run start
 ```
 
-### Optional Server-Side Live AI Keys
+### Zero Environment Variables
 
-SLATE works immediately out of the box with no environment variables via its built-in **Studio Engine**. To enable live LLM generation on `POST /api/ai/release-kit`, copy `.env.example` to `.env.local` (or set the variables in your Vercel project settings):
-
-```env
-GEMINI_API_KEY=your_gemini_key
-OPENAI_API_KEY=your_openai_key
-```
-
-> No client-side API key input is exposed anywhere in the UI. When a server key is configured, the route automatically applies an in-memory per-IP rate limit (`15 requests / 10 minutes`).
+SLATE works immediately out of the box with no `.env.local` file and no external API keys required — locally or on Vercel. Promo kits run deterministically via the built-in **Studio Engine** on `POST /api/ai/release-kit`, and oEmbed link verification uses public endpoints on `GET /api/oembed`.
 
 ### Deploying to Vercel
 
 1. Push this repository to GitHub.
 2. Import the project in Vercel (Next.js and `pnpm` are auto-detected).
-3. Optionally add `GEMINI_API_KEY` or `OPENAI_API_KEY` under **Project Settings → Environment Variables**.
-4. Deploy.
+3. Deploy — no environment variables needed.
 
 ---
 
@@ -110,7 +101,7 @@ OPENAI_API_KEY=your_openai_key
 
 | Route | Method | Purpose |
 | --- | --- | --- |
-| `/api/ai/release-kit` | `POST` | Generates a structured promo kit (5 titles, description, 10 hashtags, 3 thumbnail concepts, 15s teaser hook). Uses `GEMINI_API_KEY` / `OPENAI_API_KEY` when set (rate-limited at 15 req / 10 min per IP) and falls back cleanly to the built-in Studio Engine. |
+| `/api/ai/release-kit` | `POST` | Generates a structured promo kit (5 titles, description, 10 hashtags, 3 thumbnail concepts, 15s teaser hook) via SLATE's built-in Studio Engine — no API keys required. |
 | `/api/oembed` | `GET` | Fetches oEmbed metadata (`?url=...`) with a 6s timeout. Strictly allowlists `youtube.com`, `youtu.be`, `vimeo.com`, `open.spotify.com`, and `soundcloud.com` hosts to prevent SSRF. |
 
 ---
@@ -145,13 +136,12 @@ slate-studio/
 │   │   │   ├── status-badge.tsx      # Dual-theme Status & Format badges
 │   │   │   ├── tilt-card.tsx         # Spring-smoothed 3D perspective tilt + glare
 │   │   │   └── toast-container.tsx   # Toast notification stack
-│   │   ├── cinema-canvas.tsx         # Audio-reactive procedural <canvas> visualizer
 │   │   ├── command-palette.tsx       # ⌘K quick navigation & actions
 │   │   ├── filter-bar.tsx            # Underline tabs, selects & monochrome status rail
 │   │   ├── hero-spotlight.tsx        # Next Drop Spotlight + Telemetry Ledger
 │   │   ├── new-release-modal.tsx     # Release creator + drag-and-drop cover upload
 │   │   ├── promo-kit-panel.tsx       # YouTube & Promo Kit UI + Desktop/Mobile preview
-│   │   ├── public-release-view.tsx   # Shareable release page + Web Audio player
+│   │   ├── public-release-view.tsx   # Shareable release page & optional trailer embed
 │   │   ├── release-grid.tsx          # Gallery view with vinyl & viewfinder hover states
 │   │   ├── release-inspector.tsx     # Slide-over drawer (Checklist, Promo, Links, Edit)
 │   │   ├── release-table.tsx         # Production slate table / compact mobile list
@@ -167,12 +157,10 @@ slate-studio/
 │   │   ├── color-extract.ts          # Client-side image resize & dominant accent picker
 │   │   ├── seed-data.ts              # 6 Nocturne Labs seeded releases & presets
 │   │   ├── storage.ts                # Persistence, validation, sanitizer & share encoder
-│   │   ├── studio-kit-engine.ts      # Gemini / OpenAI / Studio Engine prompt & fallback
-│   │   ├── utils.ts                  # Status/format metadata, dates, readiness helpers
-│   │   └── web-audio-preview.ts      # Real-time Web Audio API synth + FFT analyser
+│   │   ├── studio-kit-engine.ts      # Built-in Studio Engine promo kit generator
+│   │   └── utils.ts                  # Status/format metadata, dates, readiness helpers
 │   └── types/
 │       └── release.ts                # TypeScript domain types
-├── .env.example
 ├── next.config.ts                    # @tailwindcss/turbopack & image settings
 ├── package.json
 └── pnpm-lock.yaml
@@ -187,13 +175,13 @@ I built **SLATE** as a Next.js 16 (App Router) + TypeScript application styled w
 
 ### UI / UX Choices
 - **Editorial Craft Over Generic SaaS**: Early drafts felt too close to standard AI-generated dashboard templates (glowing icon boxes, rainbow progress bars, boxed filter chrome). I redesigned the metrics into a single hairline-divided **Telemetry Ledger** with a 10-segment hardware step meter, replaced the filter box with open **underline tabs** and a **monochrome-first status rail**, and paired `Instrument Serif` titles with `JetBrains Mono` tabular metadata (`NS-014`, `DD:HH:MM:SS`, runtime).
-- **Dual Themes**: Defined semantic CSS tokens for both **Obsidian Screening Room** (dark) and **Warm Archival Print** (light), with a zero-flash pre-paint init script and contrast-tuned status badges. Cover-art overlays and the `Cinema Visualizer` stay dark-framed in both modes so photography and light waves always pop.
-- **Zero Friction & Zero Dead Ends**: No login wall or database setup is required — the live link opens straight into a populated slate with `localStorage` persistence, JSON backup, portable `?data=` share links, an automatic **Studio Engine** fallback when no server AI key is configured, and a real-time **Web Audio API** synth preview tuned to each release's key and BPM (no broken MP3 links).
-- **Performance & Hydration Hygiene**: Pointer spotlights run via DOM CSS variables, `CinemaCanvas` and the 32 FFT waveform bars subscribe directly without triggering 60fps React re-renders, rotating conic borders use GPU-composited transforms, and a lightweight client-mount loading frame prevents browser-extension attributes (`fdprocessedid`) from triggering hydration overlays in dev.
+- **Dual Themes**: Defined semantic CSS tokens for both **Obsidian Screening Room** (dark) and **Warm Archival Print** (light), with a zero-flash pre-paint init script and contrast-tuned status badges. Cover-art overlays stay dark-framed in both modes so photography always stays legible.
+- **Zero Friction & Zero Fake Media**: No login wall, database setup, `.env.local` file, or API keys are required — the live link opens straight into a populated slate with `localStorage` persistence, JSON backup, portable `?data=` share links, and a built-in **Studio Engine** for promo kits. Trailer embeds only appear when a real YouTube or Vimeo link is attached — keeping the tracker honest and free of fake audio players.
+- **Performance & Hydration Hygiene**: Pointer spotlights run via DOM CSS variables, rotating conic borders use GPU-composited transforms, and a lightweight client-mount loading frame prevents browser-extension attributes (`fdprocessedid`) from triggering hydration overlays in dev.
 - **Responsive Across All Sizes**: Hardened and visually verified across `360×800`, `390×844`, `768×1024`, and `1440×900` with `0px` horizontal overflow, `dvh`-aware drawers/modals, safe-area bottom padding, and desktop-only hover shifts so touch interactions stay crisp.
 
 ### Tools Used
-- Next.js 16 (Turbopack), React 19, TypeScript 5, Tailwind CSS v4, Framer Motion, Lucide React, Web Audio API, HTML5 Canvas, and `pnpm`.
+- Next.js 16 (Turbopack), React 19, TypeScript 5, Tailwind CSS v4, Framer Motion, Lucide React, HTML5 Canvas, and `pnpm`.
 - AI coding & art tooling for rapid iteration and the 6 bespoke square cover artworks in `public/covers/`.
 
 ### What I'd Add Next

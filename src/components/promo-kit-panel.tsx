@@ -73,13 +73,7 @@ export function PromoKitPanel({
       const data = (await res.json()) as PromoKit;
       onSavePromoKit(release.id, data);
       setSelectedTitleIdx(0);
-      const engineLabel =
-        data.engine === 'gemini-live'
-          ? 'Gemini Live'
-          : data.engine === 'openai-live'
-          ? 'OpenAI Live'
-          : 'Studio Engine';
-      onToast('Promo kit generated', `Powered by ${engineLabel}`, 'success');
+      onToast('Promo kit generated', 'Powered by Studio Engine', 'success');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to generate kit.');
       onToast('Generation failed', 'Try again in a moment.', 'error');
@@ -88,12 +82,10 @@ export function PromoKitPanel({
     }
   }
 
-  const engineBadge =
-    kit?.engine === 'gemini-live'
-      ? { label: 'Gemini Live', cls: 'border-sky-600/25 bg-sky-500/10 text-sky-700 dark:text-sky-300' }
-      : kit?.engine === 'openai-live'
-      ? { label: 'OpenAI Live', cls: 'border-emerald-600/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' }
-      : { label: 'Studio Engine', cls: 'border-amber-600/25 bg-amber-500/10 text-amber-800 dark:text-amber-300' };
+  const engineBadge = {
+    label: 'Studio Engine',
+    cls: 'border-amber-600/25 bg-amber-500/10 text-amber-800 dark:text-amber-300',
+  };
 
   return (
     <div className="flex flex-col gap-5">

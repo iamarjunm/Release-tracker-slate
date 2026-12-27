@@ -7,14 +7,10 @@ import { calculateReadiness, formatReleaseDate } from '@/lib/utils';
 import { FormatBadge, StatusBadge } from '@/components/ui/status-badge';
 import { ReadinessRing } from '@/components/ui/readiness-ring';
 import { CountdownFlipUnit, RollingNumber } from '@/components/ui/rolling-number';
-import { CinemaCanvas } from '@/components/cinema-canvas';
-import type { AmbientPreviewPlayer } from '@/lib/web-audio-preview';
 import {
   ArrowUpRight,
   SlidersHorizontal,
   Radio,
-  Play,
-  Pause,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -28,9 +24,6 @@ export function HeroSpotlight({
   avgReadiness,
   totalChecklistDone,
   totalChecklistItems,
-  playingReleaseId,
-  audioPlayer,
-  onToggleAudio,
   onInspect,
 }: {
   nextRelease: Release | null;
@@ -42,13 +35,9 @@ export function HeroSpotlight({
   avgReadiness: number;
   totalChecklistDone: number;
   totalChecklistItems: number;
-  playingReleaseId: string | null;
-  audioPlayer: AmbientPreviewPlayer | null;
-  onToggleAudio: (release: Release) => void;
   onInspect: (release: Release) => void;
 }) {
   const countdown = useCountdown(nextRelease?.releaseDate);
-  const isPlayingHero = Boolean(nextRelease && playingReleaseId === nextRelease.id);
   const filledSegments = Math.round(avgReadiness / 10);
 
   return (
@@ -78,14 +67,6 @@ export function HeroSpotlight({
                 style={{ backgroundImage: `url(${nextRelease.coverUrl})` }}
                 aria-hidden="true"
               />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 opacity-40 dark:opacity-55">
-                <CinemaCanvas
-                  accentColor={nextRelease.accentColor}
-                  player={isPlayingHero ? audioPlayer : null}
-                  playing={isPlayingHero}
-                  mode="ribbon"
-                />
-              </div>
             </>
           ) : null}
 
@@ -93,7 +74,7 @@ export function HeroSpotlight({
             {nextRelease ? (
               <>
                 <div className="flex min-w-0 flex-1 flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
-                  {/* Cover Artwork with inline quick audio preview */}
+                  {/* Cover Artwork */}
                   <div className="group relative h-28 w-28 shrink-0 overflow-hidden rounded-xl border border-line bg-black shadow-lg sm:h-36 sm:w-36">
                     <button
                       type="button"
@@ -106,23 +87,6 @@ export function HeroSpotlight({
                         alt={nextRelease.title}
                         className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                       />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onToggleAudio(nextRelease)}
-                      aria-label={isPlayingHero ? 'Pause preview' : 'Play preview'}
-                      className="absolute bottom-2 right-2 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-black/75 text-white shadow-md backdrop-blur-md transition hover:scale-105"
-                      style={
-                        isPlayingHero
-                          ? { backgroundColor: nextRelease.accentColor, color: '#08080A', borderColor: 'transparent' }
-                          : undefined
-                      }
-                    >
-                      {isPlayingHero ? (
-                        <Pause className="h-3.5 w-3.5 fill-current" />
-                      ) : (
-                        <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
-                      )}
                     </button>
                   </div>
 

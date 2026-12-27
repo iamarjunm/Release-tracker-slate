@@ -12,22 +12,18 @@ import {
 } from '@/lib/utils';
 import { FormatBadge } from '@/components/ui/status-badge';
 import { TiltCard } from '@/components/ui/tilt-card';
-import { ArrowUpRight, Clock, Play, Pause, ChevronDown } from 'lucide-react';
+import { ArrowUpRight, Clock, ChevronDown } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export function ReleaseGrid({
   releases,
   nowMs,
-  playingReleaseId,
-  onToggleAudio,
   onHoverAccent,
   onInspect,
   onStatusChange,
 }: {
   releases: Release[];
   nowMs: number;
-  playingReleaseId: string | null;
-  onToggleAudio: (release: Release) => void;
   onHoverAccent: (color: string | null) => void;
   onInspect: (release: Release) => void;
   onStatusChange: (id: string, status: ReleaseStatus) => void;
@@ -38,7 +34,6 @@ export function ReleaseGrid({
         const readiness = calculateReadiness(release.checklist);
         const statusMeta = STATUS_META[release.status];
         const isFilm = FORMAT_META[release.format].kind === 'film';
-        const isPlaying = playingReleaseId === release.id;
         const relLabel = nowMs
           ? getRelativeDaysLabel(release.releaseDate, release.status, nowMs)
           : formatReleaseDate(release.releaseDate, { month: 'short', day: 'numeric' });
@@ -63,13 +58,6 @@ export function ReleaseGrid({
             >
               <article
                 className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-panel shadow-sm transition duration-300 hover:border-line-strong hover:shadow-md dark:shadow-none dark:hover:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)]"
-                style={
-                  isPlaying
-                    ? {
-                        boxShadow: `0 0 0 1px ${release.accentColor}77, 0 20px 50px -22px ${release.accentColor}44`,
-                      }
-                    : undefined
-                }
               >
                 {/* Square Cover Art Stage */}
                 <div className="relative aspect-square w-full overflow-hidden bg-black">
@@ -142,57 +130,13 @@ export function ReleaseGrid({
                     </span>
                   </div>
 
-                  {/* Bottom Overlay Format + Inline Audio Preview Button */}
-                  <div className="absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
-                      <FormatBadge format={release.format} onPhoto />
-                      <span className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-black/65 px-2 py-0.5 font-mono text-[10px] text-zinc-100 backdrop-blur-md">
-                        <Clock className="h-2.5 w-2.5 text-zinc-300" />
-                        {release.runtime}
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onToggleAudio(release);
-                      }}
-                      aria-label={
-                        isPlaying
-                          ? `Pause ${release.title} preview`
-                          : `Play ${release.title} preview`
-                      }
-                      className="flex h-8 items-center gap-1.5 rounded-full border border-white/20 bg-black/70 px-2.5 text-white shadow-lg backdrop-blur-md transition hover:scale-105"
-                      style={
-                        isPlaying
-                          ? {
-                              backgroundColor: release.accentColor,
-                              color: '#08080A',
-                              borderColor: 'transparent',
-                            }
-                          : undefined
-                      }
-                    >
-                      {isPlaying ? (
-                        <>
-                          <div className="flex h-3 items-end gap-[2px]">
-                            {[0, 1, 2].map((b) => (
-                              <span
-                                key={b}
-                                className="h-full w-[2px] origin-bottom rounded-full bg-current"
-                                style={{
-                                  animation: `eq-bounce 0.7s ease-in-out ${b * 0.14}s infinite`,
-                                }}
-                              />
-                            ))}
-                          </div>
-                          <Pause className="h-3 w-3 fill-current" />
-                        </>
-                      ) : (
-                        <Play className="h-3 w-3 fill-current" />
-                      )}
-                    </button>
+                  {/* Bottom Overlay Format + Runtime */}
+                  <div className="pointer-events-none absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between gap-2">
+                    <FormatBadge format={release.format} onPhoto />
+                    <span className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-black/65 px-2 py-0.5 font-mono text-[10px] text-zinc-100 backdrop-blur-md">
+                      <Clock className="h-2.5 w-2.5 text-zinc-300" />
+                      {release.runtime}
+                    </span>
                   </div>
                 </div>
 

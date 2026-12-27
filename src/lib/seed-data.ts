@@ -5,7 +5,6 @@ export interface CoverPreset {
   label: string;
   url: string;
   accentColor: string;
-  previewPreset: NonNullable<Release['previewPreset']>;
 }
 
 export const STUDIO_COVER_PRESETS: CoverPreset[] = [
@@ -14,42 +13,36 @@ export const STUDIO_COVER_PRESETS: CoverPreset[] = [
     label: 'Velvet Corridor',
     url: '/covers/velvet-horizon.jpg',
     accentColor: '#FF5436',
-    previewPreset: 'noir',
   },
   {
     id: 'glass-lullaby',
     label: 'Obsidian Prism',
     url: '/covers/glass-lullaby.jpg',
     accentColor: '#60A5FA',
-    previewPreset: 'glass',
   },
   {
     id: 'static-bloom',
     label: 'Chrome Lotus',
     url: '/covers/static-bloom.jpg',
     accentColor: '#A78BFA',
-    previewPreset: 'lotus',
   },
   {
     id: 'echoes-of-kyoto',
     label: 'Rain Platform',
     url: '/covers/echoes-of-kyoto.jpg',
     accentColor: '#F59E0B',
-    previewPreset: 'rain',
   },
   {
     id: 'solar-drift',
     label: 'Eclipse Dunes',
     url: '/covers/solar-drift.jpg',
     accentColor: '#F97316',
-    previewPreset: 'solar',
   },
   {
     id: 'night-architecture',
     label: 'Concrete Beam',
     url: '/covers/night-architecture.jpg',
     accentColor: '#34D399',
-    previewPreset: 'monolith',
   },
 ];
 
@@ -119,7 +112,6 @@ export const SEED_RELEASES: Release[] = [
       { id: 'vh-7', label: 'YouTube Premiere scheduled for Dec 31', category: 'distribution', done: true },
       { id: 'vh-8', label: 'Press screener emails & Discord drop', category: 'distribution', done: false },
     ],
-    previewPreset: 'noir',
     createdAt: '2026-11-12T10:00:00.000Z',
     updatedAt: '2026-12-24T18:30:00.000Z',
   },
@@ -158,7 +150,6 @@ export const SEED_RELEASES: Release[] = [
       { id: 'gl-7', label: 'Pre-save smart link live', category: 'distribution', done: false },
       { id: 'gl-8', label: 'Distributor QC approval', category: 'distribution', done: false },
     ],
-    previewPreset: 'glass',
     createdAt: '2026-11-28T09:15:00.000Z',
     updatedAt: '2026-12-23T14:20:00.000Z',
   },
@@ -198,7 +189,6 @@ export const SEED_RELEASES: Release[] = [
       { id: 'sb-7', label: 'Vinyl test pressing & digital pre-order', category: 'distribution', done: false },
       { id: 'sb-8', label: 'DSP ingestion & release radar timing', category: 'distribution', done: false },
     ],
-    previewPreset: 'lotus',
     createdAt: '2026-12-03T12:00:00.000Z',
     updatedAt: '2026-12-22T11:45:00.000Z',
   },
@@ -237,7 +227,6 @@ export const SEED_RELEASES: Release[] = [
       { id: 'ek-7', label: 'Bilingual EN/JA subtitles & credits', category: 'metadata', done: false },
       { id: 'ek-8', label: 'Premiere page & partner reposts', category: 'distribution', done: false },
     ],
-    previewPreset: 'rain',
     createdAt: '2026-12-10T16:30:00.000Z',
     updatedAt: '2026-12-20T09:10:00.000Z',
   },
@@ -277,7 +266,6 @@ export const SEED_RELEASES: Release[] = [
       { id: 'sd-7', label: 'Spotify & Apple Music live links verified', category: 'distribution', done: true },
       { id: 'sd-8', label: 'Post-launch analytics & listener recap', category: 'distribution', done: true },
     ],
-    previewPreset: 'solar',
     createdAt: '2026-08-22T10:00:00.000Z',
     updatedAt: '2026-11-16T21:00:00.000Z',
   },
@@ -317,7 +305,6 @@ export const SEED_RELEASES: Release[] = [
       { id: 'na-7', label: 'YouTube & Vimeo premieres live', category: 'distribution', done: true },
       { id: 'na-8', label: 'Community Q&A & director note published', category: 'distribution', done: true },
     ],
-    previewPreset: 'monolith',
     createdAt: '2026-07-10T10:00:00.000Z',
     updatedAt: '2026-10-08T19:00:00.000Z',
   },

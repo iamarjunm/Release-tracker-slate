@@ -20,7 +20,6 @@ import {
   isUpcomingRelease,
   parseLocalDate,
 } from '@/lib/utils';
-import { getDashboardAudioPlayer } from '@/lib/web-audio-preview';
 import { AmbientStage } from '@/components/ui/ambient-stage';
 import { CelebrationBurst, type BurstEvent } from '@/components/ui/celebration-burst';
 import { StudioHeader } from '@/components/studio-header';
@@ -69,42 +68,6 @@ export function StudioDashboard() {
   // Reactive Ambient Stage & Celebrations
   const [hoveredAccent, setHoveredAccent] = useState<string | null>(null);
   const [burstEvent, setBurstEvent] = useState<BurstEvent | null>(null);
-
-  // Shared inline audio preview controller (zero 60fps React re-renders)
-  const [playingReleaseId, setPlayingReleaseId] = useState<string | null>(null);
-  const dashboardPlayer = useMemo(
-    () => (typeof window !== 'undefined' ? getDashboardAudioPlayer() : null),
-    []
-  );
-
-  useEffect(() => {
-    const player = getDashboardAudioPlayer();
-    const unsub = player.subscribe((state) => {
-      if (!state.playing) {
-        setPlayingReleaseId((prev) => (prev !== null ? null : prev));
-      }
-    });
-    return () => {
-      unsub();
-      player.pause();
-    };
-  }, []);
-
-  const handleToggleAudio = useCallback(
-    (release: Release) => {
-      const player = getDashboardAudioPlayer();
-      if (playingReleaseId === release.id && player.isPlaying()) {
-        player.pause();
-        setPlayingReleaseId(null);
-        return;
-      }
-      player.pause();
-      player.configure(release.previewPreset || 'noir', release.bpm || 76);
-      setPlayingReleaseId(release.id);
-      player.play();
-    },
-    [playingReleaseId]
-  );
 
   // Drawers / Modals
   const [activeReleaseId, setActiveReleaseId] = useState<string | null>(null);
@@ -347,14 +310,10 @@ export function StudioDashboard() {
   const handleDeleteRelease = useCallback(
     (id: string) => {
       const target = releases.find((r) => r.id === id);
-      if (playingReleaseId === id) {
-        getDashboardAudioPlayer().pause();
-        setPlayingReleaseId(null);
-      }
       deleteRelease(id);
       pushToast('Release removed', target?.title);
     },
-    [releases, deleteRelease, playingReleaseId, pushToast]
+    [releases, deleteRelease, pushToast]
   );
 
   const stageAccent =
@@ -400,9 +359,6 @@ export function StudioDashboard() {
             avgReadiness={stats.avgReadiness}
             totalChecklistDone={stats.totalChecklistDone}
             totalChecklistItems={stats.totalChecklistItems}
-            playingReleaseId={playingReleaseId}
-            audioPlayer={dashboardPlayer}
-            onToggleAudio={handleToggleAudio}
             onInspect={(r) => setActiveReleaseId(r.id)}
           />
 
@@ -471,8 +427,6 @@ export function StudioDashboard() {
                 <ReleaseGrid
                   releases={filteredReleases}
                   nowMs={nowMs}
-                  playingReleaseId={playingReleaseId}
-                  onToggleAudio={handleToggleAudio}
                   onHoverAccent={setHoveredAccent}
                   onInspect={(r) => setActiveReleaseId(r.id)}
                   onStatusChange={handleQuickStatusChange}
